@@ -26,7 +26,7 @@ Commands run successfully:
 Verified AAB:
 
 - `app/build/outputs/bundle/release/app-release.aab`
-- SHA-256: `a10421c00c9d11725db7a888cbe1d11c69675eadb57a56425928aa0e80812a85`
+- SHA-256: `d141cd4d12845bb4b70901ce4c460bbc53acf1904f744297fcc6dda52c7c8acc`
 - package: `com.al93zv.noblenumbers`
 - versionCode: `27`
 - versionName: `1.0`

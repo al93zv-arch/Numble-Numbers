@@ -918,12 +918,6 @@ private fun GameScreen(
 private fun BoardView(board: Board, onMove: (MoveDirection) -> Unit) {
     var dragX = 0f
     var dragY = 0f
-    val gridPadding = when (board.size) {
-        8 -> 18.dp
-        5 -> 22.dp
-        else -> 24.dp
-    }
-    val cellSpacing = if (board.size == 8) 4.dp else 7.dp
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -931,6 +925,7 @@ private fun BoardView(board: Board, onMove: (MoveDirection) -> Unit) {
             .clip(RoundedCornerShape(8.dp))
             .background(Color(0xFF2C1C0F))
             .border(3.dp, Color(0xFF7A4A24), RoundedCornerShape(8.dp))
+            .padding(if (board.size == 8) 5.dp else 8.dp)
             .pointerInput(board) {
                 detectDragGestures(
                     onDragStart = { dragX = 0f; dragY = 0f },
@@ -951,20 +946,9 @@ private fun BoardView(board: Board, onMove: (MoveDirection) -> Unit) {
             },
         contentAlignment = Alignment.Center
     ) {
-        Image(
-            painter = painterResource(R.drawable.noble_board_texture),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop
-        )
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(gridPadding),
-            verticalArrangement = Arrangement.spacedBy(cellSpacing)
-        ) {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (board.size == 8) 4.dp else 7.dp)) {
             for (row in 0 until board.size) {
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(cellSpacing)) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(if (board.size == 8) 4.dp else 7.dp)) {
                     for (column in 0 until board.size) {
                         TileView(
                             tile = board.tileAt(row, column),
