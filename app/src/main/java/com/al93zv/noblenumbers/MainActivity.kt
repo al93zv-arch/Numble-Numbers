@@ -59,6 +59,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.my.target.ads.Reward
 import com.my.target.ads.RewardedAd
@@ -719,9 +721,23 @@ private class NobleNumbersViewModel(application: Application) : AndroidViewModel
     }
 }
 
+private fun nobleNumbersViewModelFactory(application: Application): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            if (modelClass.isAssignableFrom(NobleNumbersViewModel::class.java)) {
+                return NobleNumbersViewModel(application) as T
+            }
+            throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+        }
+    }
+
 @Composable
-private fun NobleNumbersApp(viewModel: NobleNumbersViewModel = viewModel()) {
+private fun NobleNumbersApp() {
     val context = LocalContext.current
+    val viewModel: NobleNumbersViewModel = viewModel(
+        factory = nobleNumbersViewModelFactory(context.applicationContext as Application)
+    )
     val activity = context.findActivity()
     val strings = stringsFor(viewModel.settings.language)
     val soundPlayer = rememberSoundPlayer(context)
