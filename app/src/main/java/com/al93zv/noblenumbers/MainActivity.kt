@@ -1,7 +1,9 @@
 package com.al93zv.noblenumbers
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.SharedPreferences
 import android.media.AudioAttributes
 import android.media.SoundPool
@@ -58,6 +60,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.my.target.ads.Reward
+import com.my.target.ads.RewardedAd
+import com.my.target.common.models.IAdLoadingError
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.random.Random
@@ -490,9 +495,114 @@ private class SoundPlayer(context: Context) {
     fun release() = soundPool.release()
 }
 
+private class VkRewardedAdsManager(
+    context: Context,
+    private val slotId: Int = BuildConfig.VK_ADS_REWARDED_SLOT_ID
+) {
+    private val appContext = context.applicationContext
+    private var rewardedAd: RewardedAd? = null
+    private var loading = false
+
+    val configured: Boolean = slotId > 0
+    var isRewardedAdAvailable by mutableStateOf(false)
+        private set
+
+    fun loadRewardedAd() {
+        if (!configured || loading || rewardedAd != null) return
+
+        loading = true
+        isRewardedAdAvailable = false
+        val ad = RewardedAd(slotId, appContext)
+        rewardedAd = ad
+        ad.listener = object : RewardedAd.RewardedAdListener {
+            override fun onLoad(rewardedAd: RewardedAd) {
+                loading = false
+                isRewardedAdAvailable = true
+            }
+
+            override fun onNoAd(error: IAdLoadingError, rewardedAd: RewardedAd) {
+                clearAd(rewardedAd)
+            }
+
+            override fun onClick(rewardedAd: RewardedAd) = Unit
+            override fun onDisplay(rewardedAd: RewardedAd) = Unit
+            override fun onDismiss(rewardedAd: RewardedAd) = Unit
+            override fun onFailedToShow(rewardedAd: RewardedAd) = Unit
+            override fun onReward(reward: Reward, rewardedAd: RewardedAd) = Unit
+        }
+        ad.load()
+    }
+
+    fun showRewardedAd(activity: Activity, onRewardEarned: () -> Unit, onUnavailable: () -> Unit) {
+        if (!configured) {
+            onRewardEarned()
+            return
+        }
+
+        val ad = rewardedAd
+        if (ad == null) {
+            onUnavailable()
+            loadRewardedAd()
+            return
+        }
+
+        rewardedAd = null
+        isRewardedAdAvailable = false
+        var rewardReceived = false
+        var dismissed = false
+        var delivered = false
+
+        fun deliverAfterDismissal() {
+            if (rewardReceived && dismissed && !delivered) {
+                delivered = true
+                onRewardEarned()
+            }
+        }
+
+        ad.listener = object : RewardedAd.RewardedAdListener {
+            override fun onReward(reward: Reward, rewardedAd: RewardedAd) {
+                rewardReceived = true
+                deliverAfterDismissal()
+            }
+
+            override fun onDismiss(rewardedAd: RewardedAd) {
+                dismissed = true
+                deliverAfterDismissal()
+                rewardedAd.destroy()
+                loadRewardedAd()
+            }
+
+            override fun onFailedToShow(rewardedAd: RewardedAd) {
+                onUnavailable()
+                rewardedAd.destroy()
+                loadRewardedAd()
+            }
+
+            override fun onNoAd(error: IAdLoadingError, rewardedAd: RewardedAd) {
+                onUnavailable()
+                clearAd(rewardedAd)
+                loadRewardedAd()
+            }
+
+            override fun onClick(rewardedAd: RewardedAd) = Unit
+            override fun onDisplay(rewardedAd: RewardedAd) = Unit
+            override fun onLoad(rewardedAd: RewardedAd) = Unit
+        }
+        ad.show(activity)
+    }
+
+    private fun clearAd(ad: RewardedAd) {
+        if (rewardedAd == ad) rewardedAd = null
+        loading = false
+        isRewardedAdAvailable = false
+        ad.destroy()
+    }
+}
+
 private class NobleNumbersViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = Preferences(application)
     private val engine = GameEngine()
+    private val adsManager = VkRewardedAdsManager(application)
     private val vibrator: Vibrator? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             application.getSystemService(VibratorManager::class.java)?.defaultVibrator
@@ -511,6 +621,13 @@ private class NobleNumbersViewModel(application: Application) : AndroidViewModel
         private set
     var showNewGameDialog by mutableStateOf(false)
         private set
+
+    val adsConfigured: Boolean
+        get() = adsManager.configured
+
+    init {
+        adsManager.loadRewardedAd()
+    }
 
     fun navigate(screen: Screen) {
         this.screen = screen
@@ -552,6 +669,20 @@ private class NobleNumbersViewModel(application: Application) : AndroidViewModel
         vibrate(40)
     }
 
+    fun shuffleWithAd(activity: Activity?) {
+        if (!state.shuffleAvailable) return
+        if (activity == null) {
+            shuffle()
+            return
+        }
+
+        adsManager.showRewardedAd(
+            activity = activity,
+            onRewardEarned = { shuffle() },
+            onUnavailable = {}
+        )
+    }
+
     fun setSoundEnabled(enabled: Boolean) {
         settings = settings.copy(soundEnabled = enabled)
         preferences.saveSettings(settings)
@@ -591,6 +722,7 @@ private class NobleNumbersViewModel(application: Application) : AndroidViewModel
 @Composable
 private fun NobleNumbersApp(viewModel: NobleNumbersViewModel = viewModel()) {
     val context = LocalContext.current
+    val activity = context.findActivity()
     val strings = stringsFor(viewModel.settings.language)
     val soundPlayer = rememberSoundPlayer(context)
 
@@ -626,7 +758,7 @@ private fun NobleNumbersApp(viewModel: NobleNumbersViewModel = viewModel()) {
                 onNewGame = { soundPlayer.click(viewModel.settings.soundEnabled); viewModel.requestNewGame() },
                 onSettings = { soundPlayer.click(viewModel.settings.soundEnabled); viewModel.navigate(Screen.Settings) },
                 onMenu = { soundPlayer.click(viewModel.settings.soundEnabled); viewModel.navigate(Screen.Menu) },
-                onShuffle = { soundPlayer.click(viewModel.settings.soundEnabled); viewModel.shuffle() }
+                onShuffle = { soundPlayer.click(viewModel.settings.soundEnabled); viewModel.shuffleWithAd(activity) }
             )
             Screen.Settings -> SettingsScreen(
                 strings = strings,
@@ -661,6 +793,12 @@ private fun NobleNumbersApp(viewModel: NobleNumbersViewModel = viewModel()) {
             )
         }
     }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable

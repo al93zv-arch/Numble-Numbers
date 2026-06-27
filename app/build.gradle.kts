@@ -14,6 +14,7 @@ val keystoreProperties = Properties().apply {
 }
 val hasReleaseSigning = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
     .all { keystoreProperties.getProperty(it).isNullOrBlank().not() }
+val vkAdsRewardedSlotId = providers.gradleProperty("vkAdsRewardedSlotId").orElse("0").get()
 
 android {
     namespace = "com.al93zv.noblenumbers"
@@ -23,8 +24,13 @@ android {
         applicationId = "com.al93zv.noblenumbers"
         minSdk = 26
         targetSdk = 36
-        versionCode = 26
+        versionCode = 27
         versionName = "1.0"
+        buildConfigField("int", "VK_ADS_REWARDED_SLOT_ID", vkAdsRewardedSlotId)
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {
@@ -66,6 +72,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.0")
     implementation("androidx.core:core-ktx:1.16.0")
+    implementation("com.my.target:mytarget-sdk:5.47.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

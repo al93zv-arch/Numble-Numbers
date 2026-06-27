@@ -11,6 +11,7 @@ Date: 2026-06-23
   `/Users/aleksandr/Desktop/Nn/2048/recovered_project/apktool/res`
 - Added Gradle wrapper.
 - Added local Google Play upload-key signing.
+- Prepared VK Ads / myTarget rewarded ads behind `vkAdsRewardedSlotId`.
 - Built debug APK and signed release AAB successfully.
 
 ## Validation
@@ -25,9 +26,9 @@ Commands run successfully:
 Verified AAB:
 
 - `app/build/outputs/bundle/release/app-release.aab`
-- SHA-256: `b859a68196169855cdf5305b9cd0b8693510f104070d0a75b907b9d0b59dd8a1`
+- SHA-256: `bec39d9f0295a820203a5cb162ce8a852bccf3eb1e753139705acae81d7ff8f0`
 - package: `com.al93zv.noblenumbers`
-- versionCode: `26`
+- versionCode: `27`
 - versionName: `1.0`
 - upload key SHA-256 certificate fingerprint: `48:12:06:C9:EA:64:53:EE:3C:67:65:F4:E4:F2:81:14:63:FA:F1:96:44:1D:96:16:31:DF:09:55:4E:51:E6:73`
 
@@ -35,6 +36,8 @@ Verified AAB:
 
 - Runtime device/emulator test: no Android device was connected when checked with `adb devices`.
 - Exact pixel-perfect recreation of every old Compose screen: original Kotlin sources were not found, so UI was rebuilt from APK assets and recovered behavior.
+- VK Ads real rewarded slot ID: not available yet. Current build uses `vkAdsRewardedSlotId=0`, so ad requests are disabled until VK allows creating the placement.
+- The myTarget SDK contributes billing client classes transitively, but `com.android.vending.BILLING` permission is removed from the final manifest because the app does not sell in-app products.
 
 ## GitHub
 

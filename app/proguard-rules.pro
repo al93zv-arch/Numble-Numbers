@@ -1,1 +1,2 @@
 -keep class com.al93zv.noblenumbers.** { *; }
+-keep class com.my.target.** { *; }

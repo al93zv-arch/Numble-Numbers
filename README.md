@@ -14,6 +14,7 @@ Recovered Android/Kotlin project for the Noble Numbers puzzle game.
   - up to 3 shuffles after game over
 - PNG, launcher icons, and sound assets from the recovered APK.
 - Google Play oriented manifest without GitHub APK updater permissions.
+- VK Ads / myTarget rewarded-ad integration prepared behind `vkAdsRewardedSlotId`.
 - Release signing through local `keystore.properties` that is ignored by Git.
 
 ## Build
@@ -30,10 +31,22 @@ Generated files:
 
 If `keystore.properties` exists, `bundleRelease` produces a signed AAB for Google Play upload.
 
+## VK Ads
+
+The project is prepared for VK Ads rewarded video on the Game Over Shuffle action.
+
+Current default:
+
+```properties
+vkAdsRewardedSlotId=0
+```
+
+With `0`, the app does not request ads and Shuffle remains available without an ad. After VK Ads allows creating the placement, replace `0` with the real rewarded slot ID and rebuild the release AAB.
+
 ## Current Android Identity
 
 - `applicationId`: `com.al93zv.noblenumbers`
-- `versionCode`: `26`
+- `versionCode`: `27`
 - `versionName`: `1.0`
 - `targetSdk`: `36`
 

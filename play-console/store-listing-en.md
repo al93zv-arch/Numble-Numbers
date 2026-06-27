@@ -18,7 +18,7 @@ Features:
 - best score per board size;
 - local progress saving;
 - Russian and English interface;
-- no account and no internet connection required.
+- no account required.
 
 ## What's New
 

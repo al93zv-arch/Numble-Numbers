@@ -13,11 +13,11 @@ Current verified output:
 - Path: `app/build/outputs/bundle/release/app-release.aab`
 - Package: `com.al93zv.noblenumbers`
 - Version: `1.0`
-- Version code: `26`
+- Version code: `27`
 - Target SDK: `36`
-- Permissions: `VIBRATE` plus AndroidX internal receiver permission
-- Ads SDK: none
-- Internet permission: none
+- Permissions: `INTERNET`, `ACCESS_NETWORK_STATE`, `AD_ID`, `VIBRATE`, plus AndroidX/internal SDK permissions
+- Ads SDK: VK Ads / myTarget SDK `com.my.target:mytarget-sdk:5.47.1`
+- Current rewarded slot ID: `0`, so ads are prepared but not requested yet
 
 The generated AAB is signed with the local upload key at:
 
@@ -40,20 +40,18 @@ The generated AAB is signed with the local upload key at:
 
 ## Google Play Variant Decisions
 
-This restored Play build does not include:
+This restored Play build includes VK Ads SDK preparation, but still does not include:
 
 - GitHub/RuStore self-update flow
 - `REQUEST_INSTALL_PACKAGES`
-- `INTERNET`
-- myTarget rewarded ads
 
-That keeps the first Play upload simpler. If monetized ads are needed, add a Google Play compliant ad SDK and update Data Safety/Ads declarations before release.
+When VK Ads allows creating the rewarded placement, set `vkAdsRewardedSlotId` in `gradle.properties` and rebuild. No code changes should be needed for the Shuffle rewarded flow.
 
 ## Current Suggested Play Console Answers
 
-- Ads: No, the app does not contain ads.
+- Ads: Yes, the app contains or is prepared to contain ads.
 - App access: All functionality is available without login.
-- Data Safety: No user data is collected or shared. Game progress and settings are stored only on device.
+- Data Safety: game progress and settings are stored locally. VK Ads SDK may process advertising identifiers, device/app information, diagnostics, and ad interaction data for advertising, fraud prevention, and measurement once ad loading is enabled.
 - Privacy policy URL: `https://al93zv-arch.github.io/privacy-policy/`
 - Target audience: general audience, not specifically directed to children.
 - Category: Game / Puzzle.
